@@ -49,6 +49,8 @@ jobs:
       - name: Build uamrt.dnro
         working-directory: libuamrt
         run: |
+          # Cargo 1.100 moved build outputs out of release/deps/, so fix the script's copy step
+          sed -i '/^cp "$work\/target/,+1c\find "$work/target/$tgt/release" \\( -path "*/deps/*" -o -path "*/out/*" \\) \\( -name "*.rlib" -o -name "*.rmeta" \\) -exec cp {} "$sysroot/lib/rustlib/$tgt/lib/" \\;' cross/rust/build-std-sysroot.sh
           cross/rust/build-std-sysroot.sh
           meson setup build-dnro --cross-file cross/switch-dnro.cross -Druntime=true \
             -Ddnro=true -Ddlink_dir="$GITHUB_WORKSPACE/libnx-dlink"
